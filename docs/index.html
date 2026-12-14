@@ -1462,18 +1462,9 @@ const DB = {
   d(k){localStorage.removeItem(C.SK+k);}
 };
 function getUsers(){
-  let u=DB.g('users',[]);
-// Archived account initialization removed.
-  // 중복 어드민 제거
-  const gpgrAll=u.filter(x=>x.username==='gpgr'||x.id==='gpgr');
-  if(gpgrAll.length>1){
-    u=u.filter(x=>x.username!=='gpgr'&&x.id!=='gpgr');
-    u.unshift(gpgrAll[0]);DB.s('users',u);
-  } else if(gpgrAll.length===0){
-// Archived account initialization removed.
-    DB.s('users',u);
-  }
-  return u;
+  // Existing local and synced records are the only account source.
+  const users=DB.g('users',[]);
+  return Array.isArray(users)?users:[];
 }
 function saveUsers(u){DB.s('users',u);FB.push();}
 function getPlaces(){return DB.g('places',[]);}
@@ -4736,7 +4727,7 @@ function updateHeader(){
 /* ═══════════════════════════════════════════════
    APP UPDATE — 버전 체크 & 상단 배너
 ═══════════════════════════════════════════════ */
-const APP_VER='2.0.1'; // 배포 시 version.json과 함께 올린다
+const APP_VER='2.0.2'; // 배포 시 version.json과 함께 올린다
 let _updDismissed=false;
 let _updTimer=null;
 
